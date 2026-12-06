@@ -13,7 +13,8 @@ import { Loader2, CreditCard, Shield, Check } from 'lucide-react';
 import { subscriptionPlans, type SubscriptionPlan } from '@/data/plans';
 import { stripeService, getStripePriceId } from '@/services/stripeService';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
+const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
+const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
 interface StripeCheckoutFormProps {
   plan: SubscriptionPlan;

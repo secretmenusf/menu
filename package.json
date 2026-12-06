@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && bun scripts/prerender-seo.ts && cp dist/index.html dist/404.html",
+    "build": "vite build && bun scripts/prerender-seo.ts && bun scripts/generate-spa-routes.ts",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",

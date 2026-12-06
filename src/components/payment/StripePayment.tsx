@@ -18,7 +18,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, CreditCard, Shield, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
+const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
+const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
 interface PaymentResult {
   token?: string;

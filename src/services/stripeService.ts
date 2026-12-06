@@ -7,17 +7,15 @@ import { loadStripe, Stripe } from '@stripe/stripe-js';
 import { subscriptionPlans } from '@/data/plans';
 
 // Load Stripe with publishable key
-const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
-
-if (!STRIPE_PUBLISHABLE_KEY) {
-  console.warn('Stripe publishable key not found. Please add VITE_STRIPE_PUBLISHABLE_KEY to your environment variables.');
-}
+const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
 
 let stripePromise: Promise<Stripe | null>;
 
 export const getStripe = () => {
   if (!stripePromise) {
-    stripePromise = loadStripe(STRIPE_PUBLISHABLE_KEY || '');
+    stripePromise = STRIPE_PUBLISHABLE_KEY
+      ? loadStripe(STRIPE_PUBLISHABLE_KEY)
+      : Promise.resolve(null);
   }
   return stripePromise;
 };
