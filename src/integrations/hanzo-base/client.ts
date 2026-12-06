@@ -188,6 +188,7 @@ function normalizeRecord(table: string, rec: Record<string, unknown>): Record<st
   return rec;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 class HanzoQueryBuilder<T = any> implements PromiseLike<QueryResult<T>> {
   private readonly table: string;
   private readonly collection: string;
@@ -624,6 +625,7 @@ export async function submitTestimonialWithMedia(params: {
 }
 
 export const hanzoBase = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   from<T = any>(table: string): HanzoQueryBuilder<T> {
     return new HanzoQueryBuilder<T>(table);
   },
