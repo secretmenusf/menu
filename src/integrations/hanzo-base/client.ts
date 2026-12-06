@@ -55,6 +55,8 @@ const COLLECTION_MAP: Record<string, string> = {
   organization_credits: 'sm_organization_credits',
   organization_invoices: 'sm_organization_invoices',
   user_roles: 'sm_user_roles',
+  support_tickets: 'sm_support_tickets',
+  sm_support_tickets: 'sm_support_tickets',
 };
 
 export function resolveHanzoBaseHost(): string {

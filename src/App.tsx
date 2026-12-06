@@ -41,6 +41,8 @@ const Global = lazy(() => import("./pages/Global"));
 const Invite = lazy(() => import("./pages/Invite"));
 const Join = lazy(() => import("./pages/Join"));
 const ZooNgo = lazy(() => import("./pages/ZooNgo"));
+const AntjeWorringPost = lazy(() => import("./pages/AntjeWorringPost"));
+const ZachKellingPost = lazy(() => import("./pages/ZachKellingPost"));
 const Donate = lazy(() => import("./pages/Donate"));
 const MenuIframe = lazy(() => import("./pages/MenuIframe"));
 const WeeklyIframe = lazy(() => import("./pages/WeeklyIframe"));
@@ -143,6 +145,8 @@ const AppRoutes = () => (
       <Route path="/global" element={<Global />} />
       <Route path="/invite" element={<Invite />} />
       <Route path="/zoo-ngo" element={<ZooNgo />} />
+      <Route path="/blog/antje-worring" element={<AntjeWorringPost />} />
+      <Route path="/blog/zach-kelling" element={<ZachKellingPost />} />
       <Route path="/donate" element={<Donate />} />
       <Route path="/subscription/success" element={<SubscriptionSuccess />} />
       <Route path="/subscription" element={<Navigate to="/pricing" replace />} />

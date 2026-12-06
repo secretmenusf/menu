@@ -128,4 +128,35 @@
     <priority>0.5</priority>
   </url>
 
+  <!-- Leadership & Founder Profiles -->
+  <url>
+    <loc>https://secretmenusf.com/blog/antje-worring</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://secretmenusf.com/images/founders/antje-worring-hero.jpg</image:loc>
+      <image:title>Antje Worring, CEO of Hanzo AI</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://secretmenusf.com/images/founders/antje-worring-cafe.jpg</image:loc>
+      <image:title>Antje Worring Executive Portrait</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://secretmenusf.com/blog/zach-kelling</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://secretmenusf.com/images/founders/zach-kelling-loft.jpg</image:loc>
+      <image:title>Zach Kelling, Founding CTO of Hanzo AI</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://secretmenusf.com/images/founders/zach-kelling-corgi.jpg</image:loc>
+      <image:title>Zach Kelling Portrait</image:title>
+    </image:image>
+  </url>
+
 </urlset>

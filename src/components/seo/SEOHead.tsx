@@ -5,8 +5,14 @@ interface SEOHeadProps {
   description?: string;
   keywords?: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   url?: string;
   type?: 'website' | 'article' | 'product';
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
   noindex?: boolean;
   schema?: object;
 }
@@ -87,8 +93,14 @@ export function SEOHead({
   description,
   keywords,
   image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
   url,
   type = 'website',
+  publishedTime,
+  modifiedTime,
+  author,
   noindex = false,
   schema,
 }: SEOHeadProps) {
@@ -105,7 +117,12 @@ export function SEOHead({
       <meta name="title" content={seoTitle} />
       <meta name="description" content={seoDescription} />
       <meta name="keywords" content={seoKeywords} />
-      {noindex && <meta name="robots" content="noindex, nofollow" />}
+      {author && <meta name="author" content={author} />}
+      {noindex ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+      )}
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />
@@ -113,6 +130,18 @@ export function SEOHead({
       <meta property="og:title" content={seoTitle} />
       <meta property="og:description" content={seoDescription} />
       <meta property="og:image" content={seoImage} />
+      {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+      {imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+      {imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
+      {type === 'article' && publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )}
+      {type === 'article' && modifiedTime && (
+        <meta property="article:modified_time" content={modifiedTime} />
+      )}
+      {type === 'article' && author && (
+        <meta property="article:author" content={author} />
+      )}
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
@@ -120,6 +149,7 @@ export function SEOHead({
       <meta name="twitter:title" content={seoTitle} />
       <meta name="twitter:description" content={seoDescription} />
       <meta name="twitter:image" content={seoImage} />
+      {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 
       {/* Canonical */}
       <link rel="canonical" href={seoUrl} />

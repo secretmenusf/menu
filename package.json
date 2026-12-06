@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && cp dist/index.html dist/404.html",
+    "build": "vite build && bun scripts/prerender-seo.ts && cp dist/index.html dist/404.html",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -16,7 +16,6 @@
     "test:mobile": "playwright test --project=Mobile"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.14",
@@ -53,19 +52,16 @@
     "@stripe/stripe-js": "^8.6.1",
 
     "@tanstack/react-query": "^5.90.16",
-    "@types/mapbox-gl": "^3.4.1",
     "@wagmi/core": "^3.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^3.6.0",
-    "emailjs-com": "^3.2.0",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.25.0",
     "geist": "^1.5.1",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.462.0",
-    "mapbox-gl": "^3.17.0",
     "next-themes": "^0.3.0",
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
@@ -73,7 +69,6 @@
     "react-helmet-async": "^2.0.5",
     "react-hook-form": "^7.70.0",
     "react-hot-toast": "^2.6.0",
-    "react-map-gl": "^8.1.0",
     "react-resizable-panels": "^2.1.9",
     "react-router-dom": "^6.30.1",
     "react-square-web-payments-sdk": "^3.3.0",
@@ -115,13 +110,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/sfsecretmenu/sfsecretmenu.git"
+    "url": "git+ssh://git@github.com/secretmenusf/menu.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/sfsecretmenu/sfsecretmenu/issues"
+    "url": "https://github.com/secretmenusf/menu/issues"
   },
-  "homepage": "https://github.com/sfsecretmenu/sfsecretmenu#readme"
+  "homepage": "https://secretmenusf.com"
 }

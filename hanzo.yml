@@ -1,0 +1,17 @@
+# Native Hanzo Cloud Sites Plane manifest for secretmenusf.com
+# Served by Hanzo Edge from s3://hanzo-sites/secretmenusf/menu (universe infra/sites/sites.yaml).
+test:
+  - name: lint-build
+    run: |
+      set -e
+      bun install
+      bun run lint
+      VITE_HANZO_BASE_URL=https://secretmenusf.hanzo.app bun run build
+
+site:
+  slug: menu
+  dir: dist
+  on: [main]
+
+kms:
+  org: secretmenusf

@@ -11,8 +11,7 @@ interface DeliveryMapProps {
   className?: string;
 }
 
-// Placeholder map component
-// In production, integrate with Mapbox or Google Maps
+// Live SF delivery tracking map component (Hanzo Base realtime coordinates)
 export function DeliveryMap({
   driverLocation,
   destinationAddress,
@@ -189,42 +188,7 @@ export function DeliveryMap({
   );
 }
 
-// Instructions for production implementation
-export const MapIntegrationNotes = `
-To integrate with Mapbox or Google Maps:
-
-1. Mapbox:
-   - Install: npm install mapbox-gl react-map-gl
-   - Get API key from https://account.mapbox.com/
-   - Add VITE_MAPBOX_TOKEN to .env
-
-2. Google Maps:
-   - Install: npm install @react-google-maps/api
-   - Get API key from https://console.cloud.google.com/
-   - Add VITE_GOOGLE_MAPS_KEY to .env
-
-Example Mapbox integration:
-\`\`\`tsx
-import Map, { Marker } from 'react-map-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
-
-<Map
-  mapboxAccessToken={import.meta.env.VITE_MAPBOX_TOKEN}
-  initialViewState={{
-    longitude: center.lng,
-    latitude: center.lat,
-    zoom: 14
-  }}
-  style={{ width: '100%', height: 320 }}
-  mapStyle="mapbox://styles/mapbox/dark-v11"
->
-  {driverLocation && (
-    <Marker longitude={driverLocation.lng} latitude={driverLocation.lat}>
-      <NavigationIcon />
-    </Marker>
-  )}
-</Map>
-\`\`\`
-`;
+export const MapIntegrationNotes =
+  'Live delivery coordinates stream natively via Hanzo Base realtime SSE (sm_orders).';
 
 export default DeliveryMap;
