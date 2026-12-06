@@ -1,7 +1,11 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { Session, User, AuthError } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
-import { Tables } from '@/integrations/supabase/types';
+import {
+  hanzoBase,
+  HanzoSession as Session,
+  HanzoUser as User,
+  HanzoAuthError as AuthError,
+} from '@/integrations/hanzo-base/client';
+import { Tables } from '@/integrations/hanzo-base/types';
 
 type Profile = Tables<'profiles'>;
 
@@ -29,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (userId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await hanzoBase
       .from('profiles')
       .select('*')
       .eq('id', userId)
@@ -51,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    hanzoBase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -61,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+    const { data: { subscription } } = hanzoBase.auth.onAuthStateChange(
       async (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
@@ -81,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = async (email: string, password: string, name?: string, referralCode?: string) => {
-    const { error } = await supabase.auth.signUp({
+    const { error } = await hanzoBase.auth.signUp({
       email,
       password,
       options: {
@@ -95,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { error } = await hanzoBase.auth.signInWithPassword({
       email,
       password,
     });
@@ -103,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signInWithMagicLink = async (email: string, redirectTo?: string) => {
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await hanzoBase.auth.signInWithOtp({
       email,
       options: {
         emailRedirectTo: redirectTo || `${window.location.origin}/`,
@@ -113,19 +117,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await hanzoBase.auth.signOut();
     setProfile(null);
   };
 
   const resetPassword = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await hanzoBase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     return { error };
   };
 
   const updatePassword = async (newPassword: string) => {
-    const { error } = await supabase.auth.updateUser({
+    const { error } = await hanzoBase.auth.updateUser({
       password: newPassword,
     });
     return { error };
@@ -136,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: new Error('No user logged in') };
     }
 
-    const { error } = await supabase
+    const { error } = await hanzoBase
       .from('profiles')
       .update({ ...updates, updated_at: new Date().toISOString() })
       .eq('id', user.id);

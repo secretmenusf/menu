@@ -37,8 +37,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { supabase } from '@/integrations/supabase/client';
-import { Tables } from '@/integrations/supabase/types';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
+import { Tables } from '@/integrations/hanzo-base/types';
 import { format } from 'date-fns';
 import {
   FileText,
@@ -85,7 +85,7 @@ export default function Invoices() {
   const { data: organizations = [] } = useQuery({
     queryKey: ['organizations'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('organizations')
         .select('*')
         .eq('is_active', true)
@@ -99,7 +99,7 @@ export default function Invoices() {
   const { data: invoices = [], isLoading } = useQuery({
     queryKey: ['admin-invoices'],
     queryFn: async () => {
-      const { data: invoiceData, error: invoiceError } = await supabase
+      const { data: invoiceData, error: invoiceError } = await hanzoBase
         .from('organization_invoices')
         .select('*')
         .order('created_at', { ascending: false });
@@ -107,7 +107,7 @@ export default function Invoices() {
       if (invoiceError) throw invoiceError;
 
       // Fetch organizations
-      const { data: orgData } = await supabase
+      const { data: orgData } = await hanzoBase
         .from('organizations')
         .select('*');
 
@@ -133,7 +133,7 @@ export default function Invoices() {
   const createInvoice = useMutation({
     mutationFn: async (data: typeof formData) => {
       const invoiceNumber = getNextInvoiceNumber();
-      const { error } = await supabase
+      const { error } = await hanzoBase
         .from('organization_invoices')
         .insert({
           organization_id: data.organization_id,
@@ -182,7 +182,7 @@ export default function Invoices() {
         }
       }
 
-      const { error } = await supabase
+      const { error } = await hanzoBase
         .from('organization_invoices')
         .update(updates)
         .eq('id', id);

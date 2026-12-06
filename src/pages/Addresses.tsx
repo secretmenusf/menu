@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AddressCard } from '@/components/profile/AddressCard';
 import { AddressForm } from '@/components/profile/AddressForm';
@@ -45,7 +45,7 @@ function AddressesContent() {
   const fetchAddresses = async () => {
     if (!user) return;
 
-    const { data, error } = await supabase
+    const { data, error } = await hanzoBase
       .from('addresses')
       .select('*')
       .eq('user_id', user.id)
@@ -74,13 +74,13 @@ function AddressesContent() {
 
     // If this is the first address or marked as default, update others
     if (address.is_default && addresses.length > 0) {
-      await supabase
+      await hanzoBase
         .from('addresses')
         .update({ is_default: false })
         .eq('user_id', user.id);
     }
 
-    const { error } = await supabase.from('addresses').insert({
+    const { error } = await hanzoBase.from('addresses').insert({
       ...address,
       user_id: user.id,
       is_default: addresses.length === 0 ? true : address.is_default,
@@ -107,13 +107,13 @@ function AddressesContent() {
 
     // If setting as default, update others first
     if (address.is_default && !editingAddress.is_default) {
-      await supabase
+      await hanzoBase
         .from('addresses')
         .update({ is_default: false })
         .eq('user_id', user.id);
     }
 
-    const { error } = await supabase
+    const { error } = await hanzoBase
       .from('addresses')
       .update({
         ...address,
@@ -138,7 +138,7 @@ function AddressesContent() {
   };
 
   const handleDeleteAddress = async (id: string) => {
-    const { error } = await supabase
+    const { error } = await hanzoBase
       .from('addresses')
       .delete()
       .eq('id', id);
@@ -162,13 +162,13 @@ function AddressesContent() {
     if (!user) return;
 
     // Remove default from all addresses
-    await supabase
+    await hanzoBase
       .from('addresses')
       .update({ is_default: false })
       .eq('user_id', user.id);
 
     // Set new default
-    const { error } = await supabase
+    const { error } = await hanzoBase
       .from('addresses')
       .update({ is_default: true })
       .eq('id', id);

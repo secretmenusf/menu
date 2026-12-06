@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ const MyOrders = () => {
     const fetchOrders = async () => {
       if (!user) return;
 
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('orders')
         .select('*')
         .eq('user_id', user.id)

@@ -1,66 +1,20 @@
 /**
- * Environment variable validation
- * Validates required environment variables at app startup
+ * Environment variable configuration for SF Secret Menu (Hanzo Base native).
  */
 
-interface EnvConfig {
-  // Required
-  VITE_SUPABASE_URL: string;
-  VITE_SUPABASE_ANON_KEY: string;
+import { resolveHanzoBaseHost } from '@/integrations/hanzo-base/client';
 
-  // Optional with defaults
+interface EnvConfig {
+  VITE_HANZO_BASE_URL: string;
   VITE_SITE_VARIANT: 'menu' | 'vip';
   VITE_STRIPE_PUBLISHABLE_KEY?: string;
   VITE_EMAILJS_PUBLIC_KEY?: string;
   VITE_EMAIL_WEBHOOK_URL?: string;
 }
 
-const requiredEnvVars = [
-  'VITE_SUPABASE_URL',
-  'VITE_SUPABASE_ANON_KEY',
-] as const;
-
-const optionalEnvVars = [
-  'VITE_SITE_VARIANT',
-  'VITE_STRIPE_PUBLISHABLE_KEY',
-  'VITE_EMAILJS_PUBLIC_KEY',
-  'VITE_EMAIL_WEBHOOK_URL',
-] as const;
-
-function validateEnv(): EnvConfig {
-  const missing: string[] = [];
-
-  for (const key of requiredEnvVars) {
-    if (!import.meta.env[key]) {
-      missing.push(key);
-    }
-  }
-
-  if (missing.length > 0) {
-    const message = `Missing required environment variables: ${missing.join(', ')}`;
-    console.error(message);
-
-    // In development, show a helpful message
-    if (import.meta.env.DEV) {
-      console.error('Please check your .env file and ensure all required variables are set.');
-      console.error('You can copy .env.example to .env and fill in the values.');
-    }
-
-    throw new Error(message);
-  }
-
-  // Log warnings for missing optional vars in development
-  if (import.meta.env.DEV) {
-    for (const key of optionalEnvVars) {
-      if (!import.meta.env[key]) {
-        console.warn(`Optional environment variable ${key} is not set`);
-      }
-    }
-  }
-
+function loadEnv(): EnvConfig {
   return {
-    VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
-    VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    VITE_HANZO_BASE_URL: resolveHanzoBaseHost(),
     VITE_SITE_VARIANT: (import.meta.env.VITE_SITE_VARIANT as 'menu' | 'vip') || 'menu',
     VITE_STRIPE_PUBLISHABLE_KEY: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY,
     VITE_EMAILJS_PUBLIC_KEY: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
@@ -68,10 +22,8 @@ function validateEnv(): EnvConfig {
   };
 }
 
-// Validate on import
-export const env = validateEnv();
+export const env = loadEnv();
 
-// Helper to check if a feature is available
 export const hasStripe = () => !!env.VITE_STRIPE_PUBLISHABLE_KEY;
 export const hasEmail = () => !!env.VITE_EMAILJS_PUBLIC_KEY || !!env.VITE_EMAIL_WEBHOOK_URL;
 export const isVipSite = () => env.VITE_SITE_VARIANT === 'vip';

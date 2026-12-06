@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Package, CreditCard, Star, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 import { Card, CardContent } from '@/components/ui/card';
 
 interface Stats {
@@ -21,13 +21,13 @@ export function ProfileStats() {
 
       try {
         // Fetch orders count
-        const { count: ordersCount } = await supabase
+        const { count: ordersCount } = await hanzoBase
           .from('orders')
           .select('*', { count: 'exact', head: true })
           .eq('user_id', user.id);
 
         // Fetch subscription status
-        const { data: subscription } = await supabase
+        const { data: subscription } = await hanzoBase
           .from('subscriptions')
           .select('status')
           .eq('user_id', user.id)

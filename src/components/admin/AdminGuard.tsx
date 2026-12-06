@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 
 interface AdminGuardProps {
   children: ReactNode;
@@ -14,7 +14,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
   useEffect(() => {
     checkAdminStatus();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+    const { data: { subscription } } = hanzoBase.auth.onAuthStateChange(() => {
       checkAdminStatus();
     });
 
@@ -25,7 +25,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
 
   const checkAdminStatus = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await hanzoBase.auth.getSession();
 
       if (!session?.user) {
         setIsAdmin(false);
@@ -34,7 +34,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
       }
 
       // Check if user has admin role
-      const { data: roles, error } = await supabase
+      const { data: roles, error } = await hanzoBase
         .from('user_roles')
         .select('role')
         .eq('user_id', session.user.id)

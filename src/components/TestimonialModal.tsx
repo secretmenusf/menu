@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { submitTestimonialWithMedia } from '@/integrations/hanzo-base/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Camera, CheckCircle2, Loader2, Star, UploadCloud, Video } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -263,16 +263,6 @@ export const TestimonialModal = ({ open, onOpenChange }: Props) => {
     return Boolean(name.trim()) && rating > 0 && (hasVideo || imageFiles.length > 0 || message.trim());
   }, [hasVideo, imageFiles.length, message, name, rating]);
 
-  const uploadFile = async (path: string, file: File, contentType?: string) => {
-    const { error } = await supabase.storage.from('testimonials').upload(path, file, {
-      upsert: false,
-      contentType: contentType || file.type,
-    });
-    if (error) throw error;
-    const { data } = supabase.storage.from('testimonials').getPublicUrl(path);
-    return data.publicUrl;
-  };
-
   const handleSubmit = async () => {
     if (!canSubmit) {
       toast({
@@ -285,38 +275,20 @@ export const TestimonialModal = ({ open, onOpenChange }: Props) => {
 
     setIsSubmitting(true);
     try {
-      let videoUrlPublic: string | null = null;
-
       const videoToUpload = videoFile || (videoBlob ? new File([videoBlob], `testimonial.${getFileExt(videoBlob.type)}`, { type: videoBlob.type }) : null);
 
-      if (videoToUpload) {
-        const videoPath = `videos/${Date.now()}-${getRandomId()}.${getFileExt(videoToUpload.type)}`;
-        videoUrlPublic = await uploadFile(videoPath, videoToUpload, videoToUpload.type);
-      }
-
-      const imageUrls: string[] = [];
-      for (const image of imageFiles) {
-        const imagePath = `images/${Date.now()}-${getRandomId()}.${getFileExt(image.type)}`;
-        const url = await uploadFile(imagePath, image, image.type);
-        imageUrls.push(url);
-      }
-
-      const { error } = await supabase
-        .from('testimonial_submissions')
-        .insert({
-          user_id: user?.id ?? null,
-          name: name.trim(),
-          email: email.trim() || null,
-          rating,
-          text: message.trim() || null,
-          consent,
-          video_url: videoUrlPublic,
-          image_urls: imageUrls.length > 0 ? imageUrls : null,
-          social_platform: socialPlatform || null,
-          social_handle: socialHandle.trim() || null,
-          social_url: socialUrl.trim() || null,
-          status: 'pending',
-        });
+      const { error } = await submitTestimonialWithMedia({
+        user_id: user?.id ?? null,
+        name: name.trim(),
+        email: email.trim() || null,
+        rating,
+        text: message.trim() || null,
+        social_platform: socialPlatform || null,
+        social_handle: socialHandle.trim() || null,
+        social_url: socialUrl.trim() || null,
+        videoFile: videoToUpload,
+        imageFiles,
+      });
 
       if (error) throw error;
 

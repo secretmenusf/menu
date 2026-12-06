@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
+import { Tables, TablesInsert, TablesUpdate } from '@/integrations/hanzo-base/types';
 import { useOrderContext, Order, OrderStatus, PaymentStatus } from '@/contexts/OrderContext';
 
-// Type aliases for Supabase tables
+// Type aliases for Hanzo Base collections
 type DbOrder = Tables<'orders'>;
 type DbOrderInsert = TablesInsert<'orders'>;
 type DbOrderUpdate = TablesUpdate<'orders'>;
@@ -65,7 +65,7 @@ export function useOrders({ userId }: UseOrdersOptions = {}) {
     queryFn: async () => {
       if (!userId) return [];
 
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('orders')
         .select('*')
         .eq('user_id', userId)
@@ -85,7 +85,7 @@ export function useOrders({ userId }: UseOrdersOptions = {}) {
   // Fetch a single order by ID
   const fetchOrder = useCallback(
     async (orderId: string): Promise<Order | null> => {
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('orders')
         .select('*')
         .eq('id', orderId)
@@ -114,7 +114,7 @@ export function useOrders({ userId }: UseOrdersOptions = {}) {
     }): Promise<Order> => {
       const dbOrder = mapOrderToDbInsert(order, userId);
 
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('orders')
         .insert(dbOrder)
         .select()
@@ -144,7 +144,7 @@ export function useOrders({ userId }: UseOrdersOptions = {}) {
       orderId: string;
       updates: DbOrderUpdate;
     }): Promise<Order> => {
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('orders')
         .update({ ...updates, updated_at: new Date().toISOString() })
         .eq('id', orderId)

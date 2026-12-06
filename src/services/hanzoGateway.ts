@@ -37,9 +37,9 @@ export interface StreamChunk {
   }[];
 }
 
-// Gateway URLs to try in order (production first)
+// Hanzo AI API URLs (production first)
 const GATEWAY_URLS = [
-  'https://gateway.hanzo.ai',
+  'https://api.hanzo.ai',
   'http://localhost:3001',
   'http://localhost:9550',
 ];

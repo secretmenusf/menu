@@ -7,8 +7,8 @@
  * - Track referral status changes
  */
 
-import { supabase } from '@/integrations/supabase/client';
-import { Tables } from '@/integrations/supabase/types';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
+import { Tables } from '@/integrations/hanzo-base/types';
 
 type Profile = Tables<'profiles'>;
 type Referral = Tables<'referrals'>;
@@ -42,7 +42,7 @@ export interface ReferralStats {
  */
 export async function getReferralStats(userId: string): Promise<ReferralStats | null> {
   // Get user profile with referral info
-  const { data: profile, error: profileError } = await supabase
+  const { data: profile, error: profileError } = await hanzoBase
     .from('profiles')
     .select('referral_code, invites_remaining')
     .eq('id', userId)
@@ -53,7 +53,7 @@ export async function getReferralStats(userId: string): Promise<ReferralStats | 
   }
 
   // Get referrals made by this user
-  const { data: referrals, error: referralsError } = await supabase
+  const { data: referrals, error: referralsError } = await hanzoBase
     .from('referrals')
     .select(`
       id,
@@ -78,7 +78,7 @@ export async function getReferralStats(userId: string): Promise<ReferralStats | 
 
   let referredProfiles: Record<string, Profile> = {};
   if (referredIds.length > 0) {
-    const { data: profiles } = await supabase
+    const { data: profiles } = await hanzoBase
       .from('profiles')
       .select('id, name, email')
       .in('id', referredIds);
@@ -146,7 +146,7 @@ export async function processReferral(
   referralCode: string
 ): Promise<{ success: boolean; error?: string }> {
   // Call the database function to process the referral
-  const { data, error } = await supabase.rpc('process_referral', {
+  const { data, error } = await hanzoBase.rpc('process_referral', {
     referred_user_id: referredUserId,
     referrer_code: referralCode.toUpperCase(),
   });
@@ -166,7 +166,7 @@ export async function validateReferralCode(code: string): Promise<{
   referrerName?: string;
   invitesAvailable?: boolean;
 }> {
-  const { data, error } = await supabase
+  const { data, error } = await hanzoBase
     .from('profiles')
     .select('name, invites_remaining')
     .eq('referral_code', code.toUpperCase())
@@ -188,7 +188,7 @@ export async function validateReferralCode(code: string): Promise<{
  */
 export async function updateReferralOnFirstOrder(userId: string): Promise<void> {
   // Find the referral record where this user was referred
-  const { data: referral, error: findError } = await supabase
+  const { data: referral, error: findError } = await hanzoBase
     .from('referrals')
     .select('id, status')
     .eq('referred_id', userId)
@@ -201,7 +201,7 @@ export async function updateReferralOnFirstOrder(userId: string): Promise<void> 
 
   // Only update if status is 'signed_up'
   if (referral.status === 'signed_up') {
-    await supabase
+    await hanzoBase
       .from('referrals')
       .update({
         status: 'first_order',

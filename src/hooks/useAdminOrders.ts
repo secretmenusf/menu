@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { Tables } from '@/integrations/supabase/types';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
+import { Tables } from '@/integrations/hanzo-base/types';
 
 // Type for the admin_orders_summary view
 type AdminOrderSummary = {
@@ -88,7 +88,7 @@ export function useAdminOrders() {
   } = useQuery({
     queryKey: ['admin-orders'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('admin_orders_summary')
         .select('*')
         .order('created_at', { ascending: false });
@@ -108,7 +108,7 @@ export function useAdminOrders() {
   } = useQuery({
     queryKey: ['organizations'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('organizations')
         .select('*')
         .eq('is_active', true)
@@ -125,7 +125,7 @@ export function useAdminOrders() {
   // Update order status
   const updateOrderStatus = useMutation({
     mutationFn: async ({ orderId, status }: { orderId: string; status: string }) => {
-      const { error } = await supabase
+      const { error } = await hanzoBase
         .from('orders')
         .update({ status, updated_at: new Date().toISOString() })
         .eq('id', orderId);
@@ -142,7 +142,7 @@ export function useAdminOrders() {
   // Add admin note to order
   const addAdminNote = useMutation({
     mutationFn: async ({ orderId, note }: { orderId: string; note: string }) => {
-      const { error } = await supabase
+      const { error } = await hanzoBase
         .from('orders')
         .update({ admin_notes: note, updated_at: new Date().toISOString() })
         .eq('id', orderId);

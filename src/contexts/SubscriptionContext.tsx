@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 import { useAuth } from './AuthContext';
 import {
   SubscriptionTier,
@@ -156,7 +156,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     queryFn: async (): Promise<UserSubscription | null> => {
       if (!user?.id) return null;
 
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('subscriptions')
         .select('*')
         .eq('user_id', user.id)
@@ -198,7 +198,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const { data } = await supabase
+      const { data } = await hanzoBase
         .from('addresses')
         .select('city')
         .eq('user_id', user.id)
@@ -223,7 +223,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     // Retry loop to handle race conditions
     for (let retryCount = 0; retryCount <= MAX_RETRIES; retryCount++) {
       // First, fetch the current balance to ensure we have the latest value
-      const { data: currentSub, error: fetchError } = await supabase
+      const { data: currentSub, error: fetchError } = await hanzoBase
         .from('subscriptions')
         .select('credits_remaining_cents')
         .eq('id', subscription.id)
@@ -243,7 +243,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       }
 
       // Update with optimistic concurrency - only update if credits haven't changed
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('subscriptions')
         .update({
           credits_remaining_cents: currentCredits - amountCents,

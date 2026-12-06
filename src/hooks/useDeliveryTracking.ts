@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { subscribeToRecord } from '@/integrations/hanzo-base/client';
 import { useOrderContext, OrderStatus } from '@/contexts/OrderContext';
 
 // Delivery driver location
@@ -72,38 +72,33 @@ export function useDeliveryTracking({
   const [error, setError] = useState<string | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
-  // Subscribe to order status changes via Supabase realtime
+  // Subscribe to order status changes via native Hanzo Base realtime (SSE)
   useEffect(() => {
     if (!enabled || !orderId) return;
 
-    const channel = supabase
-      .channel(`order-${orderId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'orders',
-          filter: `id=eq.${orderId}`,
-        },
-        (payload) => {
-          const newStatus = payload.new.status as OrderStatus;
+    const handle = subscribeToRecord(
+      'orders',
+      orderId,
+      (record) => {
+        const newStatus = record.status as OrderStatus;
+        if (newStatus) {
           setTracking((prev) => ({
             ...prev,
             status: newStatus,
           }));
           updateOrderStatus(orderId, newStatus);
         }
-      )
-      .subscribe((status) => {
-        setIsConnected(status === 'SUBSCRIBED');
-        if (status === 'CHANNEL_ERROR') {
-          setError('Failed to connect to delivery updates');
+      },
+      (connected, errMsg) => {
+        setIsConnected(connected);
+        if (errMsg) {
+          setError(errMsg);
         }
-      });
+      }
+    );
 
     return () => {
-      supabase.removeChannel(channel);
+      handle.close();
     };
   }, [orderId, enabled, updateOrderStatus]);
 

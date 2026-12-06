@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
+import { Tables, TablesInsert, TablesUpdate } from '@/integrations/hanzo-base/types';
 
 // Type aliases
 type DbSubscription = Tables<'subscriptions'>;
@@ -93,7 +93,7 @@ export function useSubscription({ userId }: UseSubscriptionOptions = {}) {
     queryFn: async (): Promise<Subscription | null> => {
       if (!userId) return null;
 
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('subscriptions')
         .select('*')
         .eq('user_id', userId)
@@ -118,7 +118,7 @@ export function useSubscription({ userId }: UseSubscriptionOptions = {}) {
     queryFn: async (): Promise<Subscription[]> => {
       if (!userId) return [];
 
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('subscriptions')
         .select('*')
         .eq('user_id', userId)
@@ -156,7 +156,7 @@ export function useSubscription({ userId }: UseSubscriptionOptions = {}) {
         wallet_address: walletAddress || null,
       };
 
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('subscriptions')
         .insert(insert)
         .select()
@@ -186,7 +186,7 @@ export function useSubscription({ userId }: UseSubscriptionOptions = {}) {
       subscriptionId: string;
       updates: DbSubscriptionUpdate;
     }): Promise<Subscription> => {
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('subscriptions')
         .update(updates)
         .eq('id', subscriptionId)

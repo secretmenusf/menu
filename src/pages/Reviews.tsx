@@ -7,7 +7,7 @@ import { reviews } from '@/data/reviews';
 import { Button } from '@/components/ui/button';
 import { ShareButton } from '@/components/ShareButton';
 import { TestimonialModal } from '@/components/TestimonialModal';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase, baseFileUrl } from '@/integrations/hanzo-base/client';
 import { useToast } from '@/hooks/use-toast';
 import { SEOHead, pageSEO, schemas } from '@/components/seo/SEOHead';
 
@@ -56,7 +56,7 @@ const Reviews = () => {
 
     const loadApprovedTestimonials = async () => {
       setIsLoadingTestimonials(true);
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('testimonial_submissions')
         .select('id,name,rating,text,video_url,image_urls,social_platform,social_handle,social_url,created_at')
         .eq('status', 'approved')
@@ -72,7 +72,25 @@ const Reviews = () => {
           });
         }
       } else if (active) {
-        setApprovedTestimonials((data ?? []) as ApprovedTestimonial[]);
+        const normalized = ((data ?? []) as Array<ApprovedTestimonial & { media?: string[] }>).map((item) => {
+          const mediaFiles = Array.isArray(item.media) ? item.media : [];
+          const resolvedImages = [...(item.image_urls ?? [])];
+          let resolvedVideo = item.video_url ?? null;
+          for (const filename of mediaFiles) {
+            const url = baseFileUrl('sm_testimonial_submissions', item.id, filename);
+            if (/\.(mp4|webm|mov|m4v)$/i.test(filename)) {
+              if (!resolvedVideo) resolvedVideo = url;
+            } else if (!resolvedImages.includes(url)) {
+              resolvedImages.push(url);
+            }
+          }
+          return {
+            ...item,
+            video_url: resolvedVideo,
+            image_urls: resolvedImages.length > 0 ? resolvedImages : null,
+          };
+        });
+        setApprovedTestimonials(normalized);
       }
 
       if (active) {

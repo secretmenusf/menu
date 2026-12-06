@@ -5,7 +5,7 @@ import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 
 const suggestedAmounts = [25, 50, 100, 250, 500, 1000];
 const IRS_LETTER_URL = '/zoo-ngo/zoolabs-irs-letter.jpg';
@@ -60,26 +60,22 @@ const Donate = () => {
 
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('create-donation-session', {
-        body: {
+      await hanzoBase.from('submissions').insert({
+        form: 'zoolabs_donation_intent',
+        data: {
           amount,
           currency: 'usd',
           frequency,
           email: email || undefined,
-          success_url: `${window.location.origin}/donate?status=success`,
-          cancel_url: `${window.location.origin}/donate?status=cancelled`,
+          source: window.location.origin,
         },
       });
-
-      if (error) {
-        throw error;
-      }
-
-      if (data?.url) {
-        window.location.href = data.url as string;
-      } else {
-        throw new Error('Donation checkout URL missing');
-      }
+      const params = new URLSearchParams({
+        amount: String(amount),
+        frequency,
+        ...(email ? { email } : {}),
+      });
+      window.location.href = `https://zoo.ngo/donate?${params.toString()}`;
     } catch (error) {
       console.error(error);
       toast({

@@ -29,7 +29,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
@@ -62,7 +62,7 @@ export function AccountSettings() {
     setIsPasswordLoading(true);
 
     // First verify current password by attempting to sign in
-    const { error: signInError } = await supabase.auth.signInWithPassword({
+    const { error: signInError } = await hanzoBase.auth.signInWithPassword({
       email: user?.email || '',
       password: values.currentPassword,
     });
@@ -99,7 +99,7 @@ export function AccountSettings() {
   const handleDeleteAccount = async () => {
     setIsDeleteLoading(true);
 
-    // Note: This requires a Supabase Edge Function to fully delete user data
+    // Note: This requires a Hanzo Base function to fully delete user data
     // For now, we'll just sign out and show a message
     toast({
       title: 'Account deletion requested',

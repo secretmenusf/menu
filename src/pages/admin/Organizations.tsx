@@ -28,8 +28,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { supabase } from '@/integrations/supabase/client';
-import { Tables } from '@/integrations/supabase/types';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
+import { Tables } from '@/integrations/hanzo-base/types';
 import { format } from 'date-fns';
 import { Building2, Users, FileText, Plus, Search, Loader2, DollarSign } from 'lucide-react';
 
@@ -47,7 +47,7 @@ export default function Organizations() {
   const { data: organizations = [], isLoading } = useQuery({
     queryKey: ['admin-organizations'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('organizations')
         .select('*')
         .order('name');
@@ -61,7 +61,7 @@ export default function Organizations() {
     queryKey: ['admin-org-members', selectedOrg?.id],
     queryFn: async () => {
       if (!selectedOrg) return [];
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('organization_members')
         .select('*')
         .eq('organization_id', selectedOrg.id)
@@ -77,7 +77,7 @@ export default function Organizations() {
     queryKey: ['admin-org-invoices', selectedOrg?.id],
     queryFn: async () => {
       if (!selectedOrg) return [];
-      const { data, error } = await supabase
+      const { data, error } = await hanzoBase
         .from('organization_invoices')
         .select('*')
         .eq('organization_id', selectedOrg.id)

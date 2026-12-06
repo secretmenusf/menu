@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { hanzoBase } from '@/integrations/hanzo-base/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -38,7 +38,7 @@ export default function Testimonials() {
 
   const loadSubmissions = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    const { data, error } = await hanzoBase
       .from('testimonial_submissions')
       .select('*')
       .order('created_at', { ascending: false });
@@ -65,7 +65,7 @@ export default function Testimonials() {
   }, [statusFilter, submissions]);
 
   const updateStatus = async (id: string, status: TestimonialSubmission['status']) => {
-    const { error } = await supabase
+    const { error } = await hanzoBase
       .from('testimonial_submissions')
       .update({ status })
       .eq('id', id);
